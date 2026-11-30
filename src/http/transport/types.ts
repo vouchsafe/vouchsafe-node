@@ -143,6 +143,8 @@ export interface RequestCursorPagination<Page> {
   cursorSchema?: core.cast.CastSchema<any, any>;
   /** When set, the cursor is this property of the request body rather than a query parameter. */
   bodyProperty?: string;
+  /** When set, the cursor is the whole URL of the next page (`x-fern-pagination` `next_uri`). */
+  nextUri?: boolean;
 }
 
 /**

@@ -26,7 +26,7 @@ export namespace CompoundIdentifiersCheckPassCardFailedReason {
   export type Status = CompoundIdentifiersCheckPassCardFailedReasonStatus;
   export const Status = CompoundIdentifiersCheckPassCardFailedReasonStatus;
   export interface Metadata {
-    mismatches: CompoundIdentifiersCheckPassCardFailedReasonMetadata['mismatches'];
+    mismatches?: CompoundIdentifiersCheckPassCardFailedReasonMetadata['mismatches'];
   }
 }
 

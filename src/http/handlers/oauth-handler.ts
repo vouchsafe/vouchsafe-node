@@ -2,6 +2,7 @@ import { Request } from '../transport/request';
 import { HttpResponse, RequestHandler } from '../types';
 import { OAuthTokenManager } from '../oauth/token-manager';
 import { SerializationStyle } from '../serialization/base-serializer';
+import { resolveOAuthAuthOverride } from '../auth';
 
 /**
  * Request handler that manages OAuth 2.0 authentication.
@@ -22,6 +23,10 @@ export class OAuthHandler implements RequestHandler {
   async handle<T>(request: Request): Promise<HttpResponse<T>> {
     if (!this.next) {
       throw new Error(`No next handler set in OAuthHandler`);
+    }
+
+    if (await this.applyAuthOverride(request)) {
+      return this.next.handle<T>(request);
     }
 
     if (!!request.config.accessToken) {
@@ -50,9 +55,40 @@ export class OAuthHandler implements RequestHandler {
       throw new Error(`No next handler set in OAuthHandler`);
     }
 
-    await this.manageToken(request);
+    if (!(await this.applyAuthOverride(request))) {
+      await this.manageToken(request);
+    }
 
     yield* this.next.stream<T>(request);
+  }
+
+  /**
+   * Applies `BaseClientOptions.auth` (or an injected `authProvider`) to this request. Returns true when
+   * it supplied the auth headers, so the default token flow is skipped; client credentials only replace
+   * the ones the token request uses, on this request's own config.
+   */
+  private async applyAuthOverride(request: Request): Promise<boolean> {
+    const override = await resolveOAuthAuthOverride(request.config);
+    if (override?.headers) {
+      for (const [key, value] of Object.entries(override.headers)) {
+        request.addHeaderParam(key, {
+          key,
+          value,
+          explode: false,
+          encode: false,
+          style: SerializationStyle.SIMPLE,
+          isLimit: false,
+          isOffset: false,
+          isCursor: false,
+        });
+      }
+      return true;
+    }
+    if (override?.credentials) {
+      // The spread of a config union is not the union to the compiler; the credentials keep its client-credential member.
+      request.config = { ...request.config, ...override.credentials } as typeof request.config;
+    }
+    return false;
   }
 
   /**

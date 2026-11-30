@@ -26,7 +26,7 @@ export namespace CompoundIdentifiersCheckMrzPhotoIdFailedReason {
   export type Status = CompoundIdentifiersCheckMrzPhotoIdFailedReasonStatus;
   export const Status = CompoundIdentifiersCheckMrzPhotoIdFailedReasonStatus;
   export interface Metadata {
-    mismatches: CompoundIdentifiersCheckMrzPhotoIdFailedReasonMetadata['mismatches'];
+    mismatches?: CompoundIdentifiersCheckMrzPhotoIdFailedReasonMetadata['mismatches'];
   }
 }
 

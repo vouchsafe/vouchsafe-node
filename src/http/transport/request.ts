@@ -68,6 +68,9 @@ export class Request<PageSchema = unknown[]> {
 
   public pagination?: RequestPagination<PageSchema> | RequestCursorPagination<PageSchema>;
 
+  /** The next page's URL under `next_uri` pagination; replaces the built URL once set. */
+  private nextUri?: string;
+
   /**
    * The body as the caller built it, kept for body-property pagination: request validation replaces
    * `body` with its serialized form before the first send, so each next page is rebuilt from this.
@@ -227,6 +230,9 @@ export class Request<PageSchema = unknown[]> {
    * @returns The fully constructed URL ready for HTTP execution
    */
   public constructFullUrl(): string {
+    if (this.nextUri) {
+      return this.nextUri;
+    }
     const queryString = new QuerySerializer().serialize(this.queryParams);
     const path = this.constructPath();
     let baseUrl = this.baseUrl;
@@ -264,10 +270,12 @@ export class Request<PageSchema = unknown[]> {
       scopes: overrides?.scopes,
       tokenManager: this.tokenManager,
     };
-    return new Request({
+    const copied = new Request({
       ...createRequestParams,
       ...overrides,
     });
+    copied.nextUri = this.rebaseNextUri(overrides?.baseUrl);
+    return copied;
   }
 
   /**
@@ -331,6 +339,13 @@ export class Request<PageSchema = unknown[]> {
 
     // Check if this is cursor pagination using type guard
     if (isRequestCursorPagination(this.pagination)) {
+      if (this.pagination.nextUri) {
+        // The server may answer with a path only (Twilio's `next_page_uri`), so resolve it against the base URL.
+        if (cursor !== undefined) {
+          this.nextUri = this.resolveNextUri(cursor);
+        }
+        return;
+      }
       const cursorParam = this.getCursorParam();
       if (cursorParam && cursor !== undefined) {
         cursorParam.value = cursor;
@@ -347,6 +362,35 @@ export class Request<PageSchema = unknown[]> {
       }
       offsetParam.value = Number(offsetParam.value) + increment;
     }
+  }
+
+  private resolveNextUri(cursor: string): string {
+    const leavesHost = (): Error =>
+      new Error('Refusing to follow a next page URI that leaves the API host.');
+    if (/^[a-z][a-z\d+.-]*:/i.test(this.baseUrl)) {
+      const resolved = new URL(cursor, this.baseUrl);
+      if (resolved.origin !== new URL(this.baseUrl).origin) {
+        throw leavesHost();
+      }
+      return resolved.toString();
+    }
+    const resolved = new URL(cursor, 'https://base.invalid');
+    if (resolved.origin !== 'https://base.invalid') {
+      throw leavesHost();
+    }
+    return resolved.pathname.replace(/^\/+/, '/') + resolved.search + resolved.hash;
+  }
+
+  private rebaseNextUri(baseUrl?: string): string | undefined {
+    if (
+      !this.nextUri ||
+      baseUrl === undefined ||
+      baseUrl === this.baseUrl ||
+      !this.nextUri.startsWith(this.baseUrl)
+    ) {
+      return this.nextUri;
+    }
+    return baseUrl + this.nextUri.slice(this.baseUrl.length);
   }
 
   private constructPath(): string {

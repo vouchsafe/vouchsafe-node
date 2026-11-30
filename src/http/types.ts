@@ -3,6 +3,7 @@ import { Request } from './transport/request';
 import { Supplier } from './utils/supplier';
 import { ConsoleLogger, ILogger, LogConfig, LogLevel, Logger } from './utils/logger';
 import { RawResponse } from './utils/fetcher';
+import { AuthProvider, OAuthAuthOverride } from './auth';
 
 /**
  * Standard HTTP methods supported by the SDK.
@@ -33,7 +34,7 @@ export interface BaseConfig {
   fetch?: (url: any, init: any) => Promise<Response>;
   stream?: { reconnectionEnabled?: boolean; maxReconnectionAttempts?: number };
   abortSignal?: AbortSignal;
-  auth?: boolean;
+  auth?: AuthOption;
   baseUrl?: Supplier<string>;
   timeoutInSeconds?: number;
   environment?: Supplier<VouchsafeApiEnvironment | VouchsafeApiEnvironmentUrls>;
@@ -98,6 +99,8 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
     logging: Logger.from(options.logging),
   } as NormalizedClientOptions<T>;
 }
+
+export type AuthOption = false | AuthProvider['getAuthRequest'] | AuthProvider | OAuthAuthOverride;
 
 type _LogConfig = LogConfig;
 type _LogLevel = LogLevel;

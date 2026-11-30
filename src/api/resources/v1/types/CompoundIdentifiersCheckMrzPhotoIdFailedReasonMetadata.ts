@@ -1,7 +1,7 @@
 import * as core from '../../../../core';
 
 export interface CompoundIdentifiersCheckMrzPhotoIdFailedReasonMetadata {
-  mismatches: unknown;
+  mismatches?: unknown;
 }
 
 /**
@@ -29,7 +29,7 @@ export const compoundIdentifiersCheckMrzPhotoIdFailedReasonMetadataResponse = co
     }
     return { ...__extras, mismatches: raw['mismatches'] };
   },
-  ['mismatches'],
+  [],
 );
 
 /**
@@ -43,5 +43,5 @@ export const compoundIdentifiersCheckMrzPhotoIdFailedReasonMetadataRequest = cor
     }
     return { mismatches: raw['mismatches'] };
   },
-  ['mismatches'],
+  [],
 );
