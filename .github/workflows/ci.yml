@@ -1,6 +1,12 @@
 name: ci
 
-on: [push]
+# Runs on pull requests and pushes to main. Only tags starting with v run this workflow,
+# for example: git tag v1.2.3 && git push origin v1.2.3
+on:
+  pull_request:
+  push:
+    branches: ['main']
+    tags: ['v*']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

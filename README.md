@@ -207,7 +207,7 @@ The `.withRawResponse()` method returns a promise that results to an object with
 const { data, rawResponse } = await client.v1.verify.evisa(...).withRawResponse();
 
 console.log(data);
-console.log(rawResponse.headers['X-My-Header']);
+console.log(rawResponse.headers.get('X-My-Header'));
 ```
 
 ### Logging

@@ -9,6 +9,7 @@ import {
 import { OAuthTokenManager } from './http/oauth/token-manager';
 import { Supplier } from './http/utils/supplier';
 import { makePassthroughRequest } from './http/utils/passthrough-request';
+import { RUNTIME } from './http/utils/runtime';
 import { V1Client } from './api/resources/v1/client/Client';
 import { V2Client } from './api/resources/v2/client/Client';
 
@@ -48,6 +49,14 @@ export class VouchsafeApiClient {
     init?: RequestInit,
     requestOptions?: core.PassthroughRequest.RequestOptions,
   ): Promise<Response> {
+    const identityHeaders = {
+      'X-Fern-Language': 'JavaScript',
+      'X-Fern-SDK-Name': '@vouchsafe/node',
+      'X-Fern-SDK-Version': '1.0.0-beta.2',
+      'User-Agent': '@vouchsafe/node/1.0.0-beta.2',
+      'X-Fern-Runtime': RUNTIME.type,
+      ...(RUNTIME.version !== undefined ? { 'X-Fern-Runtime-Version': RUNTIME.version } : {}),
+    };
     return makePassthroughRequest(
       input,
       init,
@@ -56,7 +65,7 @@ export class VouchsafeApiClient {
           this._options.baseUrl ??
           ((await Supplier.get(this._options.environment)) ?? VouchsafeApiEnvironment.Production)
             .v1,
-        headers: this._options.headers,
+        headers: { ...identityHeaders, ...this._options.headers },
         timeoutInSeconds: this._options.timeoutInSeconds,
         maxRetries: this._options.maxRetries,
         fetch: this._options.fetch,

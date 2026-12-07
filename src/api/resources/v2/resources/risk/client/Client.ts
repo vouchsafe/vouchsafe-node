@@ -90,6 +90,8 @@ Requested enrichments are shaped to match the outcome:
 - REJECT: all fail
 
 To return a record you can open in the sandbox dashboard, use `dwebb@email.com` (`CLEAR`), `jdoe@email.com` (`REVIEW`), or `eroberts@email.com` (`REJECT`).
+
+> This endpoint supports sandbox mode. [See how sandbox mode works](https://docs.vouchsafe.id/sandbox).
  * @param {VouchsafeApi.v2.CheckRiskRequest} request
  * @param {RiskClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<VouchsafeApi.v2.GetRiskResponse>} - Risk assessment completed

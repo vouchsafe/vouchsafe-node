@@ -9,7 +9,7 @@ export async function toBinaryUploadRequest(
     headers: {} as Record<string, string>,
   };
   if (filename) {
-    request.headers['Content-Disposition'] = `attachment; filename="${filename}"`;
+    request.headers['Content-Disposition'] = toContentDisposition(filename);
   }
   if (contentType) {
     request.headers['Content-Type'] = contentType;
@@ -18,6 +18,38 @@ export async function toBinaryUploadRequest(
     request.headers['Content-Length'] = contentLength.toString();
   }
   return request;
+}
+
+export function toContentDisposition(filename: string): string {
+  const normalized = replaceLoneSurrogates(filename).normalize('NFC');
+  const asciiFallback = normalized.replace(/[^\x20-\x7e]|["\\]/g, '_');
+  if (asciiFallback === normalized) {
+    return `attachment; filename="${asciiFallback}"`;
+  }
+  const encoded = encodeURIComponent(normalized).replace(
+    /['()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encoded}`;
+}
+
+function replaceLoneSurrogates(value: string): string {
+  let result = '';
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    const isHigh = code >= 0xd800 && code <= 0xdbff;
+    const isLow = code >= 0xdc00 && code <= 0xdfff;
+    if (isHigh) {
+      const next = value.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        result += value[i] + value[i + 1];
+        i++;
+        continue;
+      }
+    }
+    result += isHigh || isLow ? '\ufffd' : value[i];
+  }
+  return result;
 }
 
 export async function toMultipartDataPart(
