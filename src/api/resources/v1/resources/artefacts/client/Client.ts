@@ -49,10 +49,8 @@ For security reasons, other endpoints (e.g. `GET /verifications/{id}`) may retur
 Use this endpoint to exchange that key for a **time-limited pre-signed URL** that can be used
 to download the file.
 
-You may also pass a **verification ID** in place of an artefact key. In that case
-Vouchsafe returns a pre-signed URL to that verification's downloadable **PDF report**. 
-Reports are only available for fully-decided verifications (`Verified`, `ManuallyReviewed`, `Refused`, or `Blocked`); any other state returns
-`409 Report not available`.
+You can also pass a **verification ID** instead of an artefact key. Vouchsafe then returns a pre-signed URL to that verification's **PDF report**.
+Reports aren't available while a verification is in progress or awaiting review, and return `409 Report not available`.
 
 Vouchsafe will respond with:
 - the requested `artefact_key`
