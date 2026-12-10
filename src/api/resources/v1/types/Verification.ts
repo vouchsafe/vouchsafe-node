@@ -18,11 +18,11 @@ if it has not been erased. The status and timestamps are retained, but personal 
   expires_at: string;
   /** The originally supplied email address. */
   email: string | null;
-  /** Where to send the user once verified. If null, the verification flow default will be used. */
+  /** The URL to send the user to once they're verified. If null, the flow's URL is used. */
   redirect_url: string | null;
-  /** Where to send the user once they've submitted but aren't verified yet. If null, the verification flow default will be used. */
+  /** The URL to send the user to when they've finished but there's no outcome yet, such as when the status is `ReadyForReview`. If null, the flow's URL is used. */
   pending_redirect_url: string | null;
-  /** Where to send the user if they're refused or blocked. If null, the verification flow default will be used. */
+  /** The URL to send the user to when the verification ends without them being verified, such as when the status is `Refused` or `LockedOut`. Not used for expired verifications. If null, the flow's URL is used. */
   failure_redirect_url: string | null;
   /** The verification flow it belongs to. */
   flow_id?: string | null;
